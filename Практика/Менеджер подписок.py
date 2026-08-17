@@ -22,6 +22,9 @@ __len__() — вернуть количество активных подпис�
 class PaymentError(Exception):
     pass
 
+class SubscriptionError(Exception):
+    pass
+
 class Subscription:
     pass
 
@@ -79,3 +82,44 @@ class User:
 
     def __len__(self):
         return len(self._subscription)
+
+
+"""💎 Класс 2: Plan (Тарифный план)
+Атрибуты (protected):
+_name: str — название плана (например, "Basic", "Premium")
+_price: float — ежемесячная цена
+_features: list[str] — список возможностей (например, ["HD видео", "Без рекламы"])
+Требования:
+Цена должна быть положительной (иначе SubscriptionError)
+Используй @property для price
+Реализуй __str__ и __repr__
+Методы:
+has_feature(feature: str) -> bool — проверить, есть ли возможность в плане
+Используй in оператор"""
+
+class Plan():
+    def __init__(self, name : str, price : float, features : list[str] | None):
+        self._name = name
+        self.price = price
+        self._features = features if features is not None else []
+
+    def __str__(self):
+        return f"Название : {self._name} Цена : {self._price} Преимущества : {[f for f in self._features]}"
+
+    def __repr__(self):
+        return f"name : {self._name}, price : {self._price}, features : {self._features}"
+
+    @property
+    def price(self):
+        return self._price
+
+    @price.setter
+    def price(self, price):
+        if price <= 0:
+            raise SubscriptionError("Сумма должна быть положительна")
+        self._price = price
+
+    def has_feature(self, feature: str) -> bool:
+        if feature in self._features:
+            return True
+        return False
