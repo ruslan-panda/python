@@ -18,6 +18,14 @@ get_active_subscriptions() -> list[Subscription] — вернуть список
 get_total_monthly_spending() -> float — вернуть общую сумму ежемесячных трат
 __len__() — вернуть количество активных подписок"""
 
+
+class PaymentError(Exception):
+    pass
+
+class Subscription:
+    pass
+
+
 class User:
     counter : int = 0
 
@@ -26,10 +34,28 @@ class User:
         User.counter += 1
         self._user_id : str = f"USE{User.counter:05d}"
         self._name = name
-        self._email = email
-        self._balance = balance
+        self.email = email
+        self.balance = balance
         self._subscription = subscriptions if subscriptions is not None else []
 
+    @property
+    def email(self):
+        return self._email
 
-class Subscription:
-    pass
+    @email.setter
+    def email(self, email):
+        if "@" not in email:
+            raise ValueError("Отсутствует @")
+        self._email = email
+
+    @property
+    def balance(self):
+        return self._balance
+
+    @balance.setter
+    def balance(self, balance):
+        if balance < 0:
+            raise PaymentError("Счёт не ожет быть отрицательным")
+        self._balance = balance
+
+
