@@ -38,6 +38,12 @@ class User:
         self.balance = balance
         self._subscription = subscriptions if subscriptions is not None else []
 
+    def __str__(self):
+        return f"ID пользователя : {self._user_id}, имя : {self._name} почта : {self._email}, баланс : {self._balance}"
+
+    def __repr__(self):
+        return f"ID : {self._user_id}, name : {self._name} emal : {self._email}, balance : {self._balance}"
+
     @property
     def email(self):
         return self._email
@@ -58,4 +64,18 @@ class User:
             raise PaymentError("Счёт не ожет быть отрицательным")
         self._balance = balance
 
+    def add_money(self, amount: float) -> None:
+        if amount <= 0:
+            raise PaymentError("Можно пополниться только на число большее чем ноль")
+        self._balance += amount
 
+
+    def get_active_subscriptions(self) -> list[Subscription]:
+        return [sub for sub in self._subscription]
+
+
+    def get_total_monthly_spending(self) -> float:
+        pass
+
+    def __len__(self):
+        return len(self._subscription)
