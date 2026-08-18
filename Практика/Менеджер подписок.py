@@ -18,24 +18,30 @@ get_active_subscriptions() -> list[Subscription] — вернуть список
 get_total_monthly_spending() -> float — вернуть общую сумму ежемесячных трат
 __len__() — вернуть количество активных подписок"""
 
+import datetime
+
+class DateError(Exception):
+    pass
+
 
 class PaymentError(Exception):
     pass
 
+
 class SubscriptionError(Exception):
     pass
+
 
 class Subscription:
     pass
 
 
 class User:
-    counter : int = 0
+    counter: int = 0
 
-
-    def __init__(self, name : str, email : str, balance : float, subscriptions : list[Subscription] | None):
+    def __init__(self, name: str, email: str, balance: float, subscriptions: list[Subscription] | None):
         User.counter += 1
-        self._user_id : str = f"USE{User.counter:05d}"
+        self._user_id: str = f"USE{User.counter:05d}"
         self._name = name
         self.email = email
         self.balance = balance
@@ -72,10 +78,8 @@ class User:
             raise PaymentError("Можно пополниться только на число большее чем ноль")
         self._balance += amount
 
-
     def get_active_subscriptions(self) -> list[Subscription]:
         return [sub for sub in self._subscription]
-
 
     def get_total_monthly_spending(self) -> float:
         pass
@@ -97,8 +101,9 @@ _features: list[str] — список возможностей (например
 has_feature(feature: str) -> bool — проверить, есть ли возможность в плане
 Используй in оператор"""
 
+
 class Plan():
-    def __init__(self, name : str, price : float, features : list[str] | None):
+    def __init__(self, name: str, price: float, features: list[str] | None):
         self._name = name
         self.price = price
         self._features = features if features is not None else []
@@ -123,3 +128,52 @@ class Plan():
         if feature in self._features:
             return True
         return False
+
+
+"""🔄 Класс 3: Subscription (Подписка)
+Атрибуты (protected):
+_user: User — пользователь
+_plan: Plan — тарифный план
+_start_date: str — дата начала (формат "YYYY-MM-DD")
+_is_active: bool — активна ли подписка (по умолчанию True)
+_auto_renew: bool — автопродление (по умолчанию True)
+Требования:
+Реализуй __str__ и __repr__
+Методы:
+cancel() -> None — отменить подписку
+Установить _is_active = False
+renew() -> bool — продлить подписку
+Если _auto_renew = False, вернуть False
+Иначе проверить, хватает ли баланса у пользователя
+Если хватает — списать деньги и вернуть True
+Если нет — выбросить PaymentError
+get_info() -> str — вернуть информацию о подписке"""
+
+
+class Subscription():
+    def __init__(self, user: User, plan: Plan, start_date: str, is_active: bool | None, auto_renew: bool | None):
+        self._user = user
+        self._plan = plan
+        self.start_date = start_date
+        self._is_active = is_active if is_active is not None else False
+        self._auto_renew = auto_renew if auto_renew is not None else False
+
+    def __str__(self):
+        return (f"Пользователь {self._user} с планом {self._plan} начавшимся {self.start_date}"
+                f" активна {self._is_active} автопродление {self._auto_renew}")
+
+    def __repr__(self):
+        return
+
+
+    @property
+    def start_date(self):
+        return self._start_date
+
+    @start_date.setter
+    def start_date(self, date):
+        try:
+            datetime.strptime(date, "%Y-%m-%d")
+        except ValueError:
+            raise DateError("Неверный формат даты")
+        self._start_date = date
