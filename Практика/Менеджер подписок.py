@@ -102,7 +102,7 @@ has_feature(feature: str) -> bool — проверить, есть ли возм
 Используй in оператор"""
 
 
-class Plan():
+class Plan:
     def __init__(self, name: str, price: float, features: list[str] | None):
         self._name = name
         self.price = price
@@ -150,7 +150,7 @@ renew() -> bool — продлить подписку
 get_info() -> str — вернуть информацию о подписке"""
 
 
-class Subscription():
+class Subscription:
     def __init__(self, user: User, plan: Plan, start_date: str, is_active: bool | None, auto_renew: bool | None):
         self._user = user
         self._plan = plan
@@ -163,7 +163,24 @@ class Subscription():
                 f" активна {self._is_active} автопродление {self._auto_renew}")
 
     def __repr__(self):
-        return
+        return (f"User : {self._user}, Plan : {self._plan}, "
+                f"Start Date : {self._start_date}, Active : {self._is_active}, Auro Renew : {self._auto_renew}")
+
+    def cancel(self) -> None:
+        if not self._is_active:
+            raise SubscriptionError("Подписка и так отменена")
+        self._is_active = False
+
+    def renew(self) -> bool:
+        if not self._auto_renew:
+            return False
+        if self._user.balance < self._plan.price:
+            return False
+        self._user.balance -= self._plan.price
+        return True
+
+    def get_info(self):
+        return f"Информация о подписке"
 
 
     @property
