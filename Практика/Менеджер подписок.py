@@ -32,20 +32,20 @@ class SubscriptionError(Exception):
     pass
 
 
-class Subscription:
-    pass
-
 
 class User:
     counter: int = 0
 
-    def __init__(self, name: str, email: str, balance: float, subscriptions: list[Subscription] | None):
+    def __init__(self, name: str, email: str, balance: float, subscriptions: list["Subscription"] | None):
         User.counter += 1
-        self._user_id: str = f"USE{User.counter:05d}"
+        self._user_id: int = User.counter
         self._name = name
         self.email = email
         self.balance = balance
-        self._subscription = subscriptions if subscriptions is not None else []
+        self._subscriptions = subscriptions if subscriptions is not None else []
+
+    def get_display_id(self) -> str:
+        return f"USER{self._user_id:03d}"
 
     def __str__(self):
         return f"ID пользователя : {self._user_id}, имя : {self._name} почта : {self._email}, баланс : {self._balance}"
@@ -78,14 +78,14 @@ class User:
             raise PaymentError("Можно пополниться только на число большее чем ноль")
         self._balance += amount
 
-    def get_active_subscriptions(self) -> list[Subscription]:
-        return [sub for sub in self._subscription]
+    def get_active_subscriptions(self) -> list["Subscription"]:
+        return [sub for sub in self._subscriptions if sub._is_active]
 
     def get_total_monthly_spending(self) -> float:
         pass
 
     def __len__(self):
-        return len(self._subscription)
+        return len(self._subscriptions)
 
 
 """💎 Класс 2: Plan (Тарифный план)
@@ -155,8 +155,8 @@ class Subscription:
         self._user = user
         self._plan = plan
         self.start_date = start_date
-        self._is_active = is_active if is_active is not None else False
-        self._auto_renew = auto_renew if auto_renew is not None else False
+        self._is_active = is_active if is_active is not None else True
+        self._auto_renew = auto_renew if auto_renew is not None else True
 
     def __str__(self):
         return (f"Пользователь {self._user} с планом {self._plan} начавшимся {self.start_date}"
@@ -175,7 +175,7 @@ class Subscription:
         if not self._auto_renew:
             return False
         if self._user.balance < self._plan.price:
-            return False
+            raise PaymentError("Недостаточно средств")
         self._user.balance -= self._plan.price
         return True
 
